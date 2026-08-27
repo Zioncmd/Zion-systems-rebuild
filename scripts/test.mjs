@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+execFileSync(process.execPath,['scripts/build.mjs'],{stdio:'inherit'});
+const read=route=>readFile(new URL(`../dist${route}`,import.meta.url),'utf8');
+const home=await read('/index.html'); const pricing=await read('/pricing/index.html'); const booking=await read('/appointment/3/index.html');
+assert.match(home,/Tools for people/); assert.match(pricing,/\$500/); assert.match(pricing,/\$1,000\+/);
+assert.match(booking,/Consultation only/); assert.match(booking,/Include tool order/); assert.match(booking,/non-refundable/); assert.match(booking,/no tax/); assert.match(booking,/\$500 consultation credit/);
+assert.doesNotMatch(home,/\$350|\$375|odoo\.com|\/web\/image/);
+console.log('Acceptance checks passed.');
